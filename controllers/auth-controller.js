@@ -161,5 +161,5 @@ const changePassword = async(req, res) => {
   }
 };
 
-module.exports = {registerUser, loginUser};
+module.exports = {registerUser, loginUser, changePassword};
 
