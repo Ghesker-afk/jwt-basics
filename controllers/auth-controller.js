@@ -112,5 +112,54 @@ const loginUser = async(req, res) => {
   }
 };
 
+const changePassword = async(req, res) => {
+  try {
+    // primeiro, precisamos pegar o id do usuário (que precisa estar logado, autenticado)
+    const userId = req.userInfo.userId;
+
+    // vamos extrair a senha antiga e a nova
+    const { oldPassword, newPassword } = req.body;
+
+    // agora, vamos achar o usuário que está alterando a senha
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    // verificar se a antiga senha é correta
+    const isPasswordMatch = await bcrypt.compare(oldPassword, user.password);
+
+    if (!isPasswordMatch) {
+      return res.status(400).json({
+        success: false,
+        message: 'Old password is not correct! Please try again',
+      });
+    }
+
+    // agora vamos encriptar a senha nova para guardar no banco de dados
+    const salt = await bcrypt.genSalt(10);
+    const newHashedPassword = await bcrypt.hash(newPassword, salt);
+
+    // vamos atualizar a senha do usuário
+    user.password = newHashedPassword;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Password changed successfully',
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: 'Some error occured! Please try again',
+    });
+  }
+};
+
 module.exports = {registerUser, loginUser};
 
